@@ -543,7 +543,7 @@ void TFT_eSPI::initBus(void) {
   // Configure chip select for touchscreen controller if present
   #ifdef TOUCH_CS_Pin
     if (TOUCH_CS_Pin >= 0) {;
-      L_GPIO_SetOutputPin(TFT_TCS_GPIO_Port, TFT_TCS_Pin); // Chip select high (inactive)
+      LL_GPIO_SetOutputPin(TOUCH_CS_GPIO_Port, TOUCH_CS_Pin); // Chip select high (inactive)
     }
   #endif
 
@@ -6239,9 +6239,14 @@ void TFT_eSPI::getSetup(setup_t &tft_settings)
   tft_settings.pin_tft_led_on = TFT_BACKLIGHT_ON;
 #endif
 
+
 #if defined (TOUCH_CS)
+  #if defined (CONFIG_TFT_eSPI_STM32CUBE)
+  tft_settings.pin_tch_cs   = TOUCH_CS_Pin;
+  #else
   tft_settings.pin_tch_cs   = TOUCH_CS;
   tft_settings.tch_spi_freq = SPI_TOUCH_FREQUENCY/100000;
+  #endif
 #else
   tft_settings.pin_tch_cs   = -1;
   tft_settings.tch_spi_freq = 0;
