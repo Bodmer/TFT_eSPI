@@ -12,11 +12,14 @@
 // None
 #ifdef CONFIG_TFT_eSPI_STM32CUBE
   #include "main.h"
+  #include <stdint.h>
   #include <WString.h>
   #include <math.h>
   #include <itoa.h>
   #include <macro.h>
 #endif
+
+#define PROGMEM
 
 // RPi support not tested - Fast RPi not supported
 
@@ -365,8 +368,8 @@
     #define T_CS_H // No macro allocated so it generates no code
   #else
     // Speed is not important for this signal
-    #define T_CS_L digitalWrite(TOUCH_CS, LOW)
-    #define T_CS_H digitalWrite(TOUCH_CS, HIGH)
+    #define T_CS_L LL_GPIO_ResetOutputPin(TOUCH_CS_GPIO_Port, TOUCH_CS_Pin);
+    #define T_CS_H LL_GPIO_SetOutputPin(TOUCH_CS_GPIO_Port, TOUCH_CS_Pin);
   #endif
 #else
   #if !defined (TOUCH_CS) || (TOUCH_CS < 0)
