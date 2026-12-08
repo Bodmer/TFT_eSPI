@@ -7,6 +7,14 @@
 #ifndef _TFT_eSPI_ESP32H_
 #define _TFT_eSPI_ESP32H_
 
+// ESP32-C5 and C6 are RISC-V siblings of the C3: same GPSPI2 peripheral and
+// .val-style GPIO registers. Treat them as "C3-like" for this file's C3
+// fixups WITHOUT redefining the real IDF target macro, so the IDF SoC headers
+// still return correct C5/C6 register addresses.
+#if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32C5) || defined(CONFIG_IDF_TARGET_ESP32C6)
+  #define TFT_ESP32_C3LIKE 1
+#endif
+
 #if !defined(DISABLE_ALL_LIBRARY_WARNINGS)
  #warning >>>>------>> DMA is not supported on the ESP32 C3 or C6 (possible future update)
 #endif
@@ -19,7 +27,7 @@
 #include "driver/spi_master.h"
 #include "hal/gpio_ll.h"
 
-#if !defined(CONFIG_IDF_TARGET_ESP32C3) && !defined(CONFIG_IDF_TARGET_ESP32C6) && !defined(CONFIG_IDF_TARGET_ESP32S2) && !defined(CONFIG_IDF_TARGET_ESP32)
+#if !defined(TFT_ESP32_C3LIKE) && !defined(CONFIG_IDF_TARGET_ESP32C6) && !defined(CONFIG_IDF_TARGET_ESP32S2) && !defined(CONFIG_IDF_TARGET_ESP32)
   #define CONFIG_IDF_TARGET_ESP32
 #endif
 
@@ -28,7 +36,7 @@
 #endif
 
 // Fix IDF problems with ESP32C3
-#if CONFIG_IDF_TARGET_ESP32C3 || CONFIG_IDF_TARGET_ESP32C6
+#if TFT_ESP32_C3LIKE || CONFIG_IDF_TARGET_ESP32C6
   // Fix ESP32C3 IDF bug for missing definition (VSPI/FSPI only tested at the moment)
   #ifndef REG_SPI_BASE
     #define REG_SPI_BASE(i) DR_REG_SPI2_BASE // ?????????? C3 C6?
@@ -313,7 +321,7 @@ SPI3_HOST = 2,  ///< actually SPI2
       #define TFT_SCLK 18
     #endif
 
-    #if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32C6) 
+    #if defined(TFT_ESP32_C3LIKE) || defined(CONFIG_IDF_TARGET_ESP32C6) 
       #if (TFT_MISO == -1)
         #undef TFT_MISO
         #define TFT_MISO TFT_MOSI
@@ -532,7 +540,7 @@ SPI3_HOST = 2,  ///< actually SPI2
   #define tft_Write_32D(C) TFT_WRITE_BITS((uint16_t)((C)<<8 | (C)>>8)<<16 | (uint16_t)((C)<<8 | (C)>>8), 32)
 //*/
 //* Replacement slimmer macros
-  #if !defined(CONFIG_IDF_TARGET_ESP32C3) && !defined(CONFIG_IDF_TARGET_ESP32C6) 
+  #if !defined(TFT_ESP32_C3LIKE) && !defined(CONFIG_IDF_TARGET_ESP32C6) 
     #define TFT_WRITE_BITS(D, B) *_spi_mosi_dlen = B-1;  \
                                *_spi_w = D;              \
                                *_spi_cmd = SPI_USR;      \
@@ -552,7 +560,7 @@ SPI3_HOST = 2,  ///< actually SPI2
   #define tft_Write_16(C) TFT_WRITE_BITS((C)<<8 | (C)>>8, 16)
 
   // Future option for transfer without wait
-  #if !defined(CONFIG_IDF_TARGET_ESP32C3) && !defined(CONFIG_IDF_TARGET_ESP32C6) 
+  #if !defined(TFT_ESP32_C3LIKE) && !defined(CONFIG_IDF_TARGET_ESP32C6) 
     #define tft_Write_16N(C) *_spi_mosi_dlen = 16-1;    \
                            *_spi_w = ((C)<<8 | (C)>>8); \
                            *_spi_cmd = SPI_USR;
