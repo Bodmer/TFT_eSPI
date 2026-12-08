@@ -29,13 +29,25 @@
   #endif
 #endif
 
+// ESP-IDF 5 renamed the HSPI_HOST/VSPI_HOST aliases to SPI2_HOST/SPI3_HOST
+// and ESP-IDF 6 removed the old names. Arduino core 3.x and later ship
+// ESP-IDF 5 or newer, so the core version selects the naming; older cores
+// keep the legacy aliases.
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  #define TFT_SPI2_HOST SPI2_HOST
+  #define TFT_SPI3_HOST SPI3_HOST
+#else
+  #define TFT_SPI2_HOST HSPI_HOST
+  #define TFT_SPI3_HOST VSPI_HOST
+#endif
+
 #ifdef ESP32_DMA
   // DMA SPA handle
   spi_device_handle_t dmaHAL;
   #ifdef CONFIG_IDF_TARGET_ESP32
     #define DMA_CHANNEL 1
     #ifdef USE_HSPI_PORT
-      spi_host_device_t spi_host = HSPI_HOST;
+      spi_host_device_t spi_host = TFT_SPI2_HOST;
     #elif defined(USE_FSPI_PORT)
       spi_host_device_t spi_host = SPI_HOST;
     #else // use VSPI port
