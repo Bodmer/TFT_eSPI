@@ -35,7 +35,7 @@
 //#define STM_PORTB_DATA_BUS
 
 // Specify the processor which is used
-#define STM32F7xx
+#define STM32F4xx
 
 // Tell the library to use parallel mode (otherwise SPI is assumed)
 // #define TFT_PARALLEL_8_BIT
@@ -65,12 +65,6 @@
 //#define SSD1963_800ALT_DRIVER
 //#define ILI9225_DRIVER
 //#define GC9A01_DRIVER
-
-// Some displays support SPI reads via the MISO pin, other displays have a single
-// bi-directional SDA pin and the library will try to read this via the MOSI line.
-// To use the SDA line for reading data from the TFT uncomment the following line:
-
-// #define TFT_SDA_READ      // This option is for ESP32 ONLY, tested with ST7789 and GC9A01 display only
 
 // For ST7735, ST7789 and ILI9341 ONLY, define the colour order IF the blue and red are swapped on your display
 // Try ONE option at a time to find the correct colour order for your display
@@ -163,5 +157,7 @@
 // Transaction support is required if other SPI devices are connected.
 
 // #define SUPPORT_TRANSACTIONS
+
+//#define TOUCH_CS
 
 #endif // TFT_STM32CUBE_CONFIG_H

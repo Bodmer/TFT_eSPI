@@ -26,7 +26,7 @@ inline void TFT_eSPI::begin_touch_read_write(void){
   #if defined (SPI_HAS_TRANSACTION) && defined (SUPPORT_TRANSACTIONS)
     if (locked) {locked = false; spi.beginTransaction(SPISettings(SPI_TOUCH_FREQUENCY, MSBFIRST, SPI_MODE0));}
   #else
-    spi.setFrequency(SPI_TOUCH_FREQUENCY);
+//    spi.setFrequency(SPI_TOUCH_FREQUENCY);
   #endif
   SET_BUS_READ_MODE;
   T_CS_L;
@@ -41,7 +41,7 @@ inline void TFT_eSPI::end_touch_read_write(void){
   #if defined (SPI_HAS_TRANSACTION) && defined (SUPPORT_TRANSACTIONS)
     if(!inTransaction) {if (!locked) {locked = true; spi.endTransaction();}}
   #else
-    spi.setFrequency(SPI_FREQUENCY);
+  //  spi.setFrequency(SPI_FREQUENCY);
   #endif
   //SET_BUS_WRITE_MODE;
 }
